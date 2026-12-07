@@ -63,6 +63,8 @@ export type RevolutOrder = {
   related_order_id?: string
   state: RevolutState
   amount: number
+  /** On a payment order: what was given back so far, in minor units. */
+  refunded_amount?: number
   currency: string
   capture_mode?: "automatic" | "manual"
   checkout_url?: string
@@ -282,7 +284,10 @@ class RevolutPaymentProviderService extends AbstractPaymentProvider<RevolutOptio
       case "completed":
         return "captured"
       case "authorised":
-        return "authorized"
+        // Capture at checkout: the money is not taken yet and Revolut can still fail the
+        // capture and put the order back to pending. The order waits for "completed",
+        // which the next try of the storefront or the webhook reads.
+        return this.options_.auto_capture ? "pending" : "authorized"
       case "cancelled":
         return "canceled"
       case "failed":
@@ -309,6 +314,14 @@ class RevolutPaymentProviderService extends AbstractPaymentProvider<RevolutOptio
       order.currency.toLowerCase() !== data.currency_code.toLowerCase()
     ) {
       this.logger_.error(`revolut: order ${order.id} does not match payment session ${data.session_id}`)
+      // The stored data stays as it is: Medusa saves what is returned here, and the
+      // amount Revolut holds would replace the one this session has to be paid with.
+      return { status: "error" as PaymentSessionStatus, data }
+    }
+    // Money given back before Medusa had a payment for it (a refund made in Revolut on a
+    // charge with no order): the order is "completed" at Revolut and paid by nobody.
+    if ((order.refunded_amount ?? 0) > 0) {
+      this.logger_.error(`revolut: order ${order.id} of payment session ${data.session_id} has a refund, it is not accepted as a payment`)
       return { status: "error" as PaymentSessionStatus, data: this.toData(order, data) }
     }
     return { status: this.status(order), data: this.toData(order, data) }
@@ -396,6 +409,9 @@ class RevolutPaymentProviderService extends AbstractPaymentProvider<RevolutOptio
       // can still complete the cart; a silent success would delete the session and
       // leave a charge with no order behind it.
       if (order.state === "processing" || order.state === "completed") {
+        // Given back in full (Medusa refunds a capture whose cart completion failed): Revolut
+        // holds nothing any more, so the session can go and the buyer can pay again.
+        if (order.state === "completed" && (order.refunded_amount ?? 0) >= order.amount) return { data: this.toData(order, data) }
         throw new MedusaError(MedusaError.Types.NOT_ALLOWED, `revolut: order ${order.id} is ${order.state}, it cannot be cancelled`)
       }
       // Only pending and authorised orders can be cancelled; cancelled and failed are final.
@@ -493,7 +509,8 @@ class RevolutPaymentProviderService extends AbstractPaymentProvider<RevolutOptio
     const out = { session_id: sessionId, amount: new BigNumber(fromMinor(order.amount, order.currency)) }
     switch (order.state) {
       case "authorised":
-        return { action: PaymentActions.AUTHORIZED, data: out }
+        // Capture at checkout: only "completed" is a payment, see status().
+        return { action: this.options_.auto_capture ? PaymentActions.NOT_SUPPORTED : PaymentActions.AUTHORIZED, data: out }
       case "completed":
         return { action: PaymentActions.SUCCESSFUL, data: out }
       case "cancelled":

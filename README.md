@@ -10,7 +10,7 @@ talks to Revolut only.
 ## Install
 
 ```
-npm install https://github.com/aiteklabs/medusa-plugin-revolut/releases/download/v0.1.0/aiteklabs-medusa-plugin-revolut-0.1.0.tgz
+npm install https://github.com/aiteklabs/medusa-plugin-revolut/releases/download/v0.1.1/aiteklabs-medusa-plugin-revolut-0.1.1.tgz
 ```
 
 ```ts
@@ -112,10 +112,10 @@ Provider id in Medusa: `pp_revolut_revolut`. Enable it on your regions.
 |---|---|
 | initiatePayment | create order, `capture_mode` automatic or manual, session id in `metadata.medusa_session_id` and `merchant_order_data.reference` |
 | updatePayment | patch the amount while the order is pending, otherwise cancel an authorisation and start a new order |
-| authorizePayment | read the order, check session id, amount and currency, map `authorised` / `completed` |
+| authorizePayment | read the order, check session id, amount and currency, map `authorised` / `completed`; with capture at checkout only `completed` is a payment, and an order that has a refund is refused |
 | capturePayment | capture the authorised order (full amount) |
 | refundPayment | refund, partial amounts supported, Medusa refund id as `Idempotency-Key` |
-| cancelPayment | cancel a pending or authorised order |
+| cancelPayment | cancel a pending or authorised order; refused once the order is paid, unless it was refunded in full |
 | webhook | signature checked (HMAC-SHA256, `v1.{timestamp}.{body}`), then the order is read back and its state decides |
 | refund made in Revolut | `ORDER_COMPLETED` of the refund order (`type: refund`, `related_order_id`) records the refund on the Medusa payment through the refund workflow; the provider reads the refund order back and sends nothing |
 

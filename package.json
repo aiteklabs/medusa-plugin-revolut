@@ -1,6 +1,6 @@
 {
   "name": "@aiteklabs/medusa-plugin-revolut",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Revolut Merchant API payment provider for Medusa v2: card field, Revolut Pay, Apple Pay and Google Pay through Revolut orders, authorize or capture, refunds, signed webhooks. Plain fetch, no dependencies.",
   "author": "Aitek Labs",
   "license": "MIT",
