@@ -1,0 +1,57 @@
+{
+  "name": "@aiteklabs/medusa-plugin-revolut",
+  "version": "0.1.0",
+  "description": "Revolut Merchant API payment provider for Medusa v2: card field, Revolut Pay, Apple Pay and Google Pay through Revolut orders, authorize or capture, refunds, signed webhooks. Plain fetch, no dependencies.",
+  "author": "Aitek Labs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aiteklabs/medusa-plugin-revolut"
+  },
+  "files": [
+    ".medusa/server",
+    "README.md"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./providers/*": "./.medusa/server/src/providers/*/index.js",
+    "./*": "./.medusa/server/src/*.js"
+  },
+  "keywords": [
+    "medusa",
+    "medusa-plugin",
+    "medusa-v2",
+    "medusa-plugin-payment",
+    "medusa-plugin-integration",
+    "payment",
+    "revolut",
+    "revolut-pay",
+    "apple-pay",
+    "google-pay"
+  ],
+  "scripts": {
+    "build": "medusa plugin:build",
+    "dev": "medusa plugin:develop",
+    "prepublishOnly": "medusa plugin:build"
+  },
+  "devDependencies": {
+    "@medusajs/admin-sdk": "2.23.2",
+    "@medusajs/cli": "2.23.2",
+    "@medusajs/framework": "2.23.2",
+    "@medusajs/medusa": "2.23.2",
+    "@medusajs/test-utils": "2.23.2",
+    "@swc/core": "^1.16.30",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  },
+  "peerDependencies": {
+    "@medusajs/admin-sdk": "^2.22.2",
+    "@medusajs/cli": "^2.22.2",
+    "@medusajs/framework": "^2.22.2",
+    "@medusajs/medusa": "^2.22.2",
+    "@medusajs/test-utils": "^2.22.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
