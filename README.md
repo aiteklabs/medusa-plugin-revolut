@@ -10,7 +10,7 @@ talks to Revolut only.
 ## Install
 
 ```
-npm install https://github.com/aiteklabs/medusa-plugin-revolut/releases/download/v0.1.1/aiteklabs-medusa-plugin-revolut-0.1.1.tgz
+npm install https://github.com/aiteklabs/medusa-plugin-revolut/releases/download/v0.1.2/aiteklabs-medusa-plugin-revolut-0.1.2.tgz
 ```
 
 ```ts
@@ -117,7 +117,7 @@ Provider id in Medusa: `pp_revolut_revolut`. Enable it on your regions.
 | refundPayment | refund, partial amounts supported, Medusa refund id as `Idempotency-Key` |
 | cancelPayment | cancel a pending or authorised order; refused once the order is paid, unless it was refunded in full |
 | webhook | signature checked (HMAC-SHA256, `v1.{timestamp}.{body}`), then the order is read back and its state decides |
-| refund made in Revolut | `ORDER_COMPLETED` of the refund order (`type: refund`, `related_order_id`) records the refund on the Medusa payment through the refund workflow; the provider reads the refund order back and sends nothing |
+| refund made in Revolut | `ORDER_COMPLETED` of the refund order (`type: refund`, `related_order_id`) records the refund on the Medusa payment through the refund workflow; the provider reads the refund order back and sends nothing. Medusa's refund workflow refuses a cancelled order, so for one the subscriber writes the refund, a credit line and the order's refund line through the payment and order modules, then emits `payment.refunded` |
 
 The refund subscriber needs the plugin in the `plugins` list of medusa-config
 (`{ resolve: "@aiteklabs/medusa-plugin-revolut", options: {} }`), not only the
